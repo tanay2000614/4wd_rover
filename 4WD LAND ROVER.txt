@@ -1,0 +1,49 @@
+4WD LAND ROVER
+
+Project Overview:
+At its core, this project is a smart, remote-controlled vehicle designed for surveillance and exploration. What makes it "Hybrid" is its ability to manage power from two sources: a lithium battery for high-performance driving and a solar panel for sustainable, long-term charging.
+
+Bridging the Gap: From Concept to Remote Reality
+One of the most exciting aspects of our design is the "First-Person View" (FPV) experience. Instead of standing over the rover with a handheld remote, we have engineered it to be operated from a distance. By streaming live video directly to a web-based "Mission Control" dashboard, the user effectively "steps into" the rover's perspective. This mimics how experts navigate hazardous environments—like inspecting a structural failure or exploring a planetary surface—where a human cannot safely go. It transforms a simple machine into a true extension of human presence.
+To ensure the rover doesn't "stutter" or lag when the motors kick in, our team has implemented a "dual-brain" architecture. We’ve separated the high-level communication from the low-level physical movement. The ESP32-CAM acts as the "Cortex," handling the heavy lifting of Wi-Fi networking and video processing. Meanwhile, the Arduino Uno acts as the "Cerebellum," focusing entirely on the precision of the wheels and the safety of the battery. This division of labour ensures that the video feed remains smooth even while the rover is performing complex, high-torque manoeuvres.
+We chose a hybrid power model to address the biggest limitation of modern mobile robotics: battery exhaustion. By integrating a 1.3W Solar Array, we’ve given the rover a way to "rest and recover." While the battery provides the high-intensity burst energy needed to drive over obstacles, the solar panel provides a steady trickle of power whenever the rover is stationary in the sun. This "Energy Harvesting" logic is a critical step toward creating autonomous systems that can survive in the field without needing a human to plug them into a wall.
+
+he Drive System Architecture:
+
+In our design, we are using a 4-Motor, 2-Channel Configuration. While the rover has four physical motors, we treat them as two logical pairs to maintain simplicity and efficiency in control.
+
+ Parallel Wiring for Synchronized Movement
+As shown in our schematic, we have wired the Front Left (FL) and Rear Left (RL) motors in parallel to the OUT1 and OUT3 terminals of the L298N driver. Similarly, the Front Right (FR) and Rear Right (RR) motors are paired to OUT2 and OUT4.
+By grouping the left side and right side together, we ensure that both wheels on a single side always spin at the exact same speed and direction. This provides the high traction needed for outdoor terrain without requiring extra motor drivers
+
+
+
+
+
+System Architecture: Power & Control Logic
+This schematic highlights our Hybrid Power Management System. We have designed it to ensure that the delicate logic chips (Arduino and ESP32) receive stable, clean power while the motors get the "brute force" they need to move.
+Components used:
+1.  Solar Panel (7.5V / 1.3W): Acts as the primary green-energy source. It captures photons and converts them into a DC voltage.
+2.  TP4056 Charging Module: This is the "Gatekeeper." It takes the raw solar energy and regulates it to exactly 4.2V to safely charge the 18650 Lithium-Ion battery. It prevents overcharging and protects the battery's chemical life.
+3.  18650 Battery (3.7V 2200mAh): Our high-density energy storage.
+
+
+
+
+
+4:  MT3608 Boost Converter: This is a "Step-Up" transformer. Since the Arduino Uno needs a stable 5V to run its processor, the MT3608 "boosts" the battery's 3.7V up to a constant 5V. This ensures the rover doesn't "reboot" when the battery starts getting low.
+
+5. L298N Motor Driver: Notice the "12V In" line. In our setup, we feed the battery power directly to the L298N. This allows the motors to pull high current directly from the battery without going through the sensitive Arduino board, preventing electrical "noise" from crashing our code.
+NOTES(FAQs):
+Q: Why are we powering the ESP32-CAM from the Arduino instead of the battery?
+Answer: The ESP32-CAM is very sensitive to voltage spikes. By powering it through the Arduino's regulated 5V pin, we ensure it receives a filtered, steady supply. This prevents the WiFi from dropping out when the motors start spinning.
+Q: What happens if the Solar Panel is in the shade?
+Answer: The TP4056 module is designed for this. If the solar input drops, the module simply stops charging and the rover runs entirely on the 18650 battery buffer. This is why we call it a 'Hybrid' system—it uses the solar panel to extend mission time, not as the sole power source.
+Q: What is the importance of the 'PWM' line in our diagram?
+Answer: PWM stands for Pulse Width Modulation. It’s how the Arduino tells the L298N exactly how much power to give the motors. This allows us to code 'Soft-Starts' and variable speeds, which is much more efficient than just full-speed or stop.
+Q: If you wire two motors in parallel to one output, won't you overload the L298N driver?
+Answer: That’s a great question. The L298N is rated for up to 2A per channel. Since we are using standard hobbyist yellow DC motors, which typically draw about 200mA to 500mA under load, the combined draw for two motors (approx. 1A) is well within the safety limits of the driver. We've also planned for heat sinks to manage thermal dissipation.
+Q: Why did you choose these specific Arduino pins (D3, D5, D6, D7, D8, D9)?
+Answer: We specifically chose D3 and D5 because they are PWM-capable hardware pins on the Uno. This allows us to control the rover's speed smoothly through software, which is part of our energy-saving strategy for the solar-hybrid system.
+Q: How will the rover turn if you've grouped the wheels like this?
+Answer: The rover uses Differential Steering. To turn right, the Arduino sends a 'Forward' signal to the Left pair (D6/D7) and a 'Reverse' or 'Stop' signal to the Right pair (D8/D9). This allows the rover to rotate around its center, which is much more effective for a compact exploration vehicle.
