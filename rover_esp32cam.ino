@@ -14,8 +14,8 @@
 #include "esp_wifi.h"            // IDF-level WiFi power save control
 
 // ===== WIFI CONFIG =====
-const char* ssid     = "The Dictator";
-const char* password = "gggyyy212";
+const char* ssid     = "your_network";
+const char* password = "your_network_passcode";
 // Using DHCP — works with any hotspot subnet automatically
 
 // ===== UART TO ARDUINO =====
